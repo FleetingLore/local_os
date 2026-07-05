@@ -1,12 +1,13 @@
+#![cfg_attr(not(test), no_std)]
 //! 四分之一无限二维字符地图。纯数据，不碰帧缓冲。
 
-use crate::display::font::{Char, SPACE};
+use font::{Char, SPACE};
 
 const COLS: usize = 128;
 const ROWS: usize = 64;
 
 #[derive(Clone, Copy)]
-pub(crate) struct Cell {
+pub struct Cell {
     pub ch: Char,
     pub fg: u8,
 }

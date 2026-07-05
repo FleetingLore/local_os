@@ -6,8 +6,8 @@ pub mod config;
 pub mod viewport;
 
 use crate::arch::vga as framebuffer;
-use crate::canvas::TextCanvas;
-use crate::display::font::{glyph_of, Char, Glyph};
+use canvas::TextCanvas;
+use font::{glyph_of, Char, Glyph};
 use config::Layout;
 use viewport::Viewport;
 

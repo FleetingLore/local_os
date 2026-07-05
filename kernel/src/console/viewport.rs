@@ -1,8 +1,8 @@
 //! 视口——canvas 上的竖直滚动窗口，换行由视口处理。
 
 use crate::arch::vga as framebuffer;
-use crate::canvas::TextCanvas;
-use crate::display::font::{glyph_of, Glyph, WRAP_MARKER_COLOR};
+use canvas::TextCanvas;
+use font::{glyph_of, Glyph, WRAP_MARKER_COLOR};
 
 pub const PIXEL_Y0: usize = 12;
 pub const VISIBLE_ROWS: usize = 13;
@@ -75,7 +75,7 @@ impl Viewport {
             }
 
             if continuation {
-                let g = glyph_of(crate::display::font::RANGLE);
+                let g = glyph_of(font::RANGLE);
                 let gx = self.margin.saturating_sub(g.width() + 4);
                 self.draw_glyph(pixel_y, gx, &g, WRAP_MARKER_COLOR);
             }
@@ -110,6 +110,7 @@ impl Viewport {
         self.redraw_all(canvas);
     }
 
+    #[allow(dead_code)]
     pub fn row_pixel_width(&self, canvas: &TextCanvas, row: usize) -> usize {
         let mut px = 0usize;
         for col in 0..canvas.col_len(row) {

@@ -1,6 +1,6 @@
 //! 字形表
 
-use crate::display::font::{Char, Glyph};
+use crate::{Char, Glyph};
 use crate::glyph;
 
 // 字符常量

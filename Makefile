@@ -1,18 +1,15 @@
-.PHONY: run build clean release
+.PHONY: run build clean test
 
-QEMU_DISPLAY ?= sdl,window-size=640x400
+QEMU_DISPLAY ?= cocoa,zoom-to-fit=on
 
 run:
-	cargo run -Z json-target-spec --release -- -display $(QEMU_DISPLAY)
-
-release:
-	cargo run -Z json-target-spec --release -- -display $(QEMU_DISPLAY)
-
-run-fit:
-	cargo run -Z json-target-spec --release -- -display cocoa,zoom-to-fit=on
+	cd kernel && cargo run -Z json-target-spec --release -- -display $(QEMU_DISPLAY)
 
 build:
-	cargo build -Z json-target-spec
+	cd kernel && cargo build -Z json-target-spec
+
+test:
+	cargo test -p font -p canvas
 
 clean:
 	cargo clean

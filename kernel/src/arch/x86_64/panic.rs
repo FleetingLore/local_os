@@ -26,7 +26,7 @@ pub fn display_panic(info: &PanicInfo) {
         let short = file.rsplit('/').next().unwrap_or(file);
         c.write_status_file_line(short, loc.line());
     } else {
-        c.write_status("PANIC", crate::console::STATUS_PANIC);
+        c.write_status("MRANIC", crate::console::STATUS_PANIC);
     }
 }
 

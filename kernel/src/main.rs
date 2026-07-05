@@ -2,16 +2,26 @@
 #![no_main]
 
 mod arch;
-mod canvas;
 mod console;
-mod display;
+mod mem;
+mod root;
 mod status;
+mod tools;
 
 #[unsafe(no_mangle)]
-pub extern "C" fn _start() -> ! {
+pub extern "C" fn _start(_: &bootloader::BootInfo) -> ! {
+    // ── 初始化 bump allocator ──
+    unsafe {
+        mem::init(0x0050_0000, 0x00B0_0000);
+    } // 5MB起，可用约11MB
     let console = unsafe { &mut *core::ptr::addr_of_mut!(status::CONSOLE) };
     arch::color::set_palette(&arch::color::PALETTE);
     console.init();
+
+    // ── 节点文件系统演示 ──
+    if let Some(node) = fs::resolve(&root::ROOT, "root::ls") {
+        node.run(&[]);
+    }
 
     console.write_str("0123456789\n");
     console.write_str("abcdefghijklmnopqrstuvwxyz\n");
@@ -19,9 +29,6 @@ pub extern "C" fn _start() -> ! {
     console.write_str(":.'|#+-=<>[]\n\n");
     console.write_str(
         "this is a very long line that should wrap around and show a gray continuation marker.\n\n",
-    );
-    console.write_str(
-        "THICB ICB A SUERSX LONMB LINE THAT CBHOULME MURAMR AROUNME ANME CBHOMU A MBRASX CONTINUATION MNARSIER.\n\n",
     );
     for i in 1..=10 {
         console.write_str("line ");

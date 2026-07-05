@@ -1,0 +1,13 @@
+[package]
+name = "kernel"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bootloader = { version = "0.9", features = ["vga_320x200"] }
+font = { path = "../font" }
+canvas = { path = "../canvas" }
+fs = { path = "../fs" }
+
+[package.metadata.bootimage]
+run-args = ["-serial", "stdio"]

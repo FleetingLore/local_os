@@ -1,3 +1,4 @@
+#![cfg_attr(not(test), no_std)]
 //! 256 字符系统——u8 索引, 宽度自动检测, 向下补零。
 #![allow(non_upper_case_globals, dead_code)]
 
@@ -83,7 +84,7 @@ macro_rules! glyph {
             result |= rv << (ri * 5); ri += 1;
         )+
         let _ = ri;
-        $crate::display::font::Glyph::new(result, $w)
+        $crate::Glyph::new(result, $w)
     }};
     // 无 skip
     ($($row:literal),+ $(,)?) => {{
@@ -103,17 +104,15 @@ macro_rules! glyph {
            result |= rv << (ri * 5); ri += 1;
         )+
         let _ = ri;
-        $crate::display::font::Glyph::new(result, max_w as u8)
+        $crate::Glyph::new(result, max_w as u8)
     }};
 }
 
 #[macro_export]
 macro_rules! colored {
     ($glyph:expr, $color:expr) => {{
-        let g: $crate::display::font::Glyph = $glyph;
-        $crate::display::font::CharCell(
-            (g.0 & 0x0FFF_FFFF_FFFF_FFFF) | ((($color as u64) & 0xF) << 60),
-        )
+        let g: $crate::Glyph = $glyph;
+        $crate::CharCell((g.0 & 0x0FFF_FFFF_FFFF_FFFF) | ((($color as u64) & 0xF) << 60))
     }};
 }
 
