@@ -7,8 +7,8 @@ pub mod viewport;
 
 use crate::arch::vga as framebuffer;
 use canvas::TextCanvas;
-use font::{glyph_of, Char, Glyph};
 use config::Layout;
+use font::{glyph_of, Char, Glyph};
 use viewport::Viewport;
 
 const TITLE_Y: usize = 0;
@@ -22,6 +22,9 @@ pub struct Console {
     canvas: TextCanvas,
     viewport: Viewport,
     pub layout: Layout,
+    /// 终端输入缓冲
+    input_buf: [u8; 128],
+    input_pos: usize,
 }
 
 impl Console {
@@ -30,6 +33,8 @@ impl Console {
             canvas: TextCanvas::new(),
             viewport: Viewport::new(),
             layout: Layout::new(),
+            input_buf: [0; 128],
+            input_pos: 0,
         }
     }
 
@@ -155,13 +160,95 @@ impl Console {
                 self.layout.show_status = !self.layout.show_status;
                 self.full_redraw();
             }
-            crate::arch::keyboard::Key::Char(b) => self.write_char(b),
+            // Enter —— 执行命令
+            crate::arch::keyboard::Key::Char(b'\n') => {
+                self.execute_command();
+                self.show_prompt();
+            }
+            // 可打印字符 —— 回显 + 追加缓冲
+            crate::arch::keyboard::Key::Char(b) if b == 0x08 => {
+                // Backspace
+                if self.input_pos > 0 {
+                    self.input_pos -= 1;
+                    // 在 canvas 上回退一格并擦除
+                    if self.canvas.col > 0 {
+                        self.canvas.col -= 1;
+                    }
+                    self.canvas.put(font::SPACE, 0x0F);
+                    self.canvas.col = self.canvas.col.saturating_sub(1);
+                    self.viewport.redraw_all(&self.canvas);
+                }
+            }
+            crate::arch::keyboard::Key::Char(b) => {
+                if self.input_pos < self.input_buf.len() {
+                    self.input_buf[self.input_pos] = b;
+                    self.input_pos += 1;
+                }
+                self.write_char(b);
+            }
             _ => {}
         }
     }
 
+    // ── 终端命令 ────────────────────────────────
+
+    #[inline(never)]
+    fn execute_command(&mut self) {
+        self.write_char(b'\n');
+
+        let len = self.input_pos;
+        let mut cmd_buf = [0u8; 128];
+        cmd_buf[..len].copy_from_slice(&self.input_buf[..len]);
+        self.input_pos = 0;
+
+        let cmd = core::str::from_utf8(&cmd_buf[..len]).unwrap_or("");
+        let cmd = cmd.trim();
+
+        if cmd.is_empty() {
+            return;
+        }
+
+        // 输出收集器——避免 node.run() 里再拿一个 &mut Console
+        let mut out_buf = [0u8; 512];
+        let mut out_len = 0usize;
+        {
+            let out_buf_ptr = &raw mut out_buf as *mut [u8; 512];
+            let out_len_ptr = &raw mut out_len as *mut usize;
+            if let Some(node) = fs::resolve(crate::runtime::root(), cmd) {
+                node.run(
+                    &mut |s: &str| unsafe {
+                        let buf = &mut *out_buf_ptr;
+                        let len = &mut *out_len_ptr;
+                        let bytes = s.as_bytes();
+                        let end = (*len + bytes.len()).min(buf.len());
+                        let n = end - *len;
+                        buf[*len..end].copy_from_slice(&bytes[..n]);
+                        *len = end;
+                    },
+                    &[],
+                );
+            } else {
+                self.write_char(b'-');
+                self.write_char(b' ');
+                self.write_str(cmd);
+                self.write_char(b'\n');
+                return;
+            }
+        }
+        // 统一写入
+        if out_len > 0 {
+            let out = core::str::from_utf8(&out_buf[..out_len]).unwrap_or("");
+            self.write_str(out);
+        }
+    }
+
+    pub fn show_prompt(&mut self) {
+        self.write_str("> ");
+    }
+
     // ── 文本输出 ────────────────────────────────
 
+    #[inline(never)]
     pub fn write_char(&mut self, byte: u8) {
         if byte == b'\n' {
             self.canvas.newline();

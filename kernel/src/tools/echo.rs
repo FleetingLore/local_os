@@ -1,19 +1,22 @@
-use fs::{Node, NodeType};
+use fs::{Lookup, Node};
 
 pub struct Echo;
 pub static ECHO: Echo = Echo;
+
+static NO_CHILDREN: [&dyn Node; 0] = [];
+
 impl Node for Echo {
     fn name(&self) -> &str {
         "echo"
     }
-    fn node_type(&self) -> NodeType {
-        NodeType::Tool
+    fn lookup(&self) -> Lookup<'_> {
+        Lookup::Delegation(&NO_CHILDREN)
     }
-    fn run(&self, args: &[&str]) {
+    fn run(&self, output: &mut dyn FnMut(&str), args: &[&str]) {
         for a in args {
-            crate::arch::serial::puts(a);
-            crate::arch::serial::puts(" ");
+            output(a);
+            output(" ");
         }
-        crate::arch::serial::puts("\n");
+        output("\n");
     }
 }

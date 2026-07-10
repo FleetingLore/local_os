@@ -1,16 +1,25 @@
-use fs::{Node, NodeType};
+use fs::{Lookup, Node};
 
 pub struct Ls;
 pub static LS: Ls = Ls;
+
+static NO_CHILDREN: [&dyn Node; 0] = [];
+
 impl Node for Ls {
     fn name(&self) -> &str {
         "ls"
     }
-    fn node_type(&self) -> NodeType {
-        NodeType::Tool
+    fn lookup(&self) -> Lookup<'_> {
+        Lookup::Delegation(&NO_CHILDREN)
     }
-    fn run(&self, _args: &[&str]) {
-        // 暂时用串口输出
-        crate::arch::serial::puts("(dir empty)\n");
+    fn run(&self, output: &mut dyn FnMut(&str), _args: &[&str]) {
+        if let Some(children) = fs::list(crate::runtime::root(), "") {
+            for child in children {
+                output(child.name());
+                output("\n");
+            }
+        } else {
+            output("(dir empty)\n");
+        }
     }
 }

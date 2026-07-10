@@ -10,6 +10,7 @@ pub unsafe fn init(start: usize, size: usize) {
 }
 
 /// 分配 size 字节，返回指针。失败 panic。
+#[allow(dead_code)]
 pub fn alloc(size: usize) -> *mut u8 {
     unsafe {
         let ptr = HEAP_TOP;

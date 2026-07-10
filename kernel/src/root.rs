@@ -1,5 +1,5 @@
 use crate::tools;
-use fs::{Node, NodeType};
+use fs::{Lookup, Node};
 
 pub struct RootDir;
 pub static ROOT: RootDir = RootDir;
@@ -10,10 +10,7 @@ impl Node for RootDir {
     fn name(&self) -> &str {
         "root"
     }
-    fn node_type(&self) -> NodeType {
-        NodeType::Dir
-    }
-    fn children(&self) -> &[&dyn Node] {
-        &CHILDREN
+    fn lookup(&self) -> Lookup<'_> {
+        Lookup::Delegation(&CHILDREN)
     }
 }

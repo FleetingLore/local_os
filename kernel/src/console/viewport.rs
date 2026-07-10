@@ -54,6 +54,7 @@ impl Viewport {
 
     // ── 渲染 ────────────────────────────────────
 
+    #[inline(never)]
     pub fn redraw_all(&self, canvas: &TextCanvas) {
         let mut vrow = 0usize;
         let mut crow = self.top_row;

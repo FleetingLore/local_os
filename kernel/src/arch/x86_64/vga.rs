@@ -23,7 +23,9 @@ const VRAM: *mut u8 = 0xA0000 as *mut u8;
 /// 清屏（后台 + 显存）
 pub fn clear_black() {
     unsafe {
-        BACK = [0; PHYSICAL_W * PHYSICAL_H];
+        for i in 0..PHYSICAL_W * PHYSICAL_H {
+            BACK[i] = 0;
+        }
     }
     flush_all();
 }

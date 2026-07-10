@@ -4,7 +4,6 @@ use core::fmt::Write;
 use core::panic::PanicInfo;
 
 use super::serial;
-use crate::status::CONSOLE;
 
 /// 平台特定的 panic 信息输出
 pub fn display_panic(info: &PanicInfo) {
@@ -18,7 +17,7 @@ pub fn display_panic(info: &PanicInfo) {
     let _ = writeln!(sw, "=============\n");
 
     // ── 屏幕：状态栏摘要 ────────────────────────
-    let c = unsafe { &mut *core::ptr::addr_of_mut!(CONSOLE) };
+    let c = crate::status::console_mut();
     if let Some(loc) = info.location() {
         // 在状态栏拼一行：文件名:行号
         let file = loc.file();
